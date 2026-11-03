@@ -100,6 +100,19 @@ export default function Home() {
           <span className="unit-status">学習する →</span>
         </Link>
         <div className="section-heading unit-group-heading">
+          <p className="eyebrow">SPECIAL PRACTICE</p>
+          <h2>情報デザイン実習</h2>
+        </div>
+        <Link className="unit-card unit-card-active" href="/units/sp-01/">
+          <span className="unit-number">SP-01</span>
+          <div>
+            <h3>忘れ物防止ポスター制作実習</h3>
+            <span className="textbook-page">教科書 pp.42–47</span>
+            <p>問題の構造化、ペルソナ、抽象化、視覚階層を使って、行動を促すポスターを設計する</p>
+          </div>
+          <span className="unit-status">実習する →</span>
+        </Link>
+        <div className="section-heading unit-group-heading">
           <p className="eyebrow">UNIT 03</p>
           <h2>コンピュータのしくみ</h2>
         </div>

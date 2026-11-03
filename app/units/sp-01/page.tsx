@@ -16,7 +16,6 @@ const description = '忘れ物防止ポスターの制作を通して、問題�
 export const metadata: Metadata = {
   title,
   description,
-  robots: { index: false, follow: false },
   openGraph: { title, description, images: [] },
   twitter: { title, description, images: [] },
 };
@@ -24,10 +23,10 @@ export const metadata: Metadata = {
 export default function InformationDesignPractice() {
   return <main className="design-unit">
     <a className="design-skip" href="#problem">学習内容へ進む</a>
-    <header className="site-header unit-header"><Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">01</span><span>理数情報ラボ</span></Link><span className="lesson-progress">SP-01 · 教科書 pp.42–47</span></header>
+    <header className="site-header unit-header"><div className="brand" aria-label="理数情報ラボ"><span className="brand-mark" aria-hidden="true">01</span><span>理数情報ラボ</span></div><span className="lesson-progress">SP-01 · 教科書 pp.42–47</span></header>
     <div className="design-shell">
       <nav className="design-nav" aria-label="単元内メニュー">
-        <Link href="/">← 単元一覧</Link><p>情報デザイン実習<br /><small>忘れ物防止ポスター</small></p>
+        <p>情報デザイン実習<br /><small>忘れ物防止ポスター</small></p>
         <ol><li><a href="#problem">1　問題を構造化</a></li><li><a href="#persona">2　ペルソナ</a></li><li><a href="#abstract">3　抽象化と手がかり</a></li><li><a href="#hierarchy">4　視覚階層</a></li><li><a href="#production-check">5　制作前チェック</a></li></ol>
         <div className="design-nav-note"><b>記録・ログインなし</b><span>操作・解答は送信も保存もしません。再読み込みすると初めに戻ります。</span></div>
       </nav>
@@ -50,7 +49,7 @@ export default function InformationDesignPractice() {
         <AbstractionLab />
         <PosterHierarchyLab />
         <PosterChecklist />
-        <footer className="lesson-footer"><div><b>理数情報ラボ</b><span>高校 情報Ⅰ · 情報デザイン実習</span></div><p>ワークシートと教科書の学習順序に合わせ、説明・ポスター例・操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link><Link href="/">単元一覧へ戻る ↑</Link></div></footer>
+        <footer className="lesson-footer"><div><b>理数情報ラボ</b><span>高校 情報Ⅰ · 情報デザイン実習</span></div><p>ワークシートと教科書の学習順序に合わせ、説明・ポスター例・操作画面は本教材用に独自作成しています。</p><div><Link href="/third-party-notices.txt">第三者ライセンス</Link></div></footer>
       </article>
     </div>
   </main>;

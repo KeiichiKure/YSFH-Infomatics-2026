@@ -135,6 +135,64 @@ export function jumpRateLabel(rate: number) {
   return '高め：強く目立つ。要素を増やしすぎない';
 }
 
+export type EmphasisElementId = 'burst' | 'illustration' | 'action-frame';
+
+export const emphasisElements = [
+  { id: 'burst', label: '集中線', role: '見出しへ集める', symbol: '✦' },
+  { id: 'illustration', label: 'イラスト', role: '内容を伝える', symbol: '▣' },
+  { id: 'action-frame', label: '行動の強調枠', role: '次の動作へ導く', symbol: '→' },
+] as const satisfies readonly { id: EmphasisElementId; label: string; role: string; symbol: string }[];
+
+export function getEmphasisFeedback(selected: readonly EmphasisElementId[]) {
+  const active = new Set(selected);
+  const hasBurst = active.has('burst');
+  const hasIllustration = active.has('illustration');
+  const hasActionFrame = active.has('action-frame');
+
+  if (active.size === 0) {
+    return {
+      title: '視線の入口が弱い',
+      detail: '見出し・確認場所・行動の強さが近く、最初に見る場所が定まりにくい状態です。',
+      path: '視線が分散',
+    };
+  }
+  if (hasBurst && hasIllustration && hasActionFrame) {
+    return {
+      title: '気づく → 理解する → 行動する、がつながった',
+      detail: '集中線で見出しへ集め、イラストで内容を伝え、強調枠で具体的な行動へ導きます。役割の違う強調を組み合わせています。',
+      path: '見出し → 忘れ物 → 出口へ',
+    };
+  }
+  if (active.size === 1 && hasBurst) {
+    return {
+      title: '見出しに気づきやすくなった',
+      detail: '集中線が視線を「3秒チェック」へ集めます。次に何を見て、どう行動するかもつなげましょう。',
+      path: '見出しで止まる',
+    };
+  }
+  if (active.size === 1 && hasIllustration) {
+    return {
+      title: '忘れ物の内容を連想しやすくなった',
+      detail: '水筒のイラストが内容を短時間で伝えます。ただし、最初の入口と最後の行動はまだ弱い状態です。',
+      path: 'イラストに注目',
+    };
+  }
+  if (active.size === 1 && hasActionFrame) {
+    return {
+      title: '取ってほしい行動が目立った',
+      detail: '「見たら、出口へ」が強調されました。何の確認なのかを先に理解できる入口も必要です。',
+      path: '行動だけが目立つ',
+    };
+  }
+
+  const connected = [hasBurst && '気づく', hasIllustration && '理解する', hasActionFrame && '行動する'].filter(Boolean).join(' → ');
+  return {
+    title: '視線の流れができ始めた',
+    detail: '二つの強調が別の役割を受け持っています。残る段階を加えると、ポスター全体の流れをつなげられます。',
+    path: connected,
+  };
+}
+
 export function hexToRgb(hex: string) {
   const value = hex.replace('#', '');
   if (!/^[0-9a-fA-F]{6}$/.test(value)) throw new Error('6桁のカラーコードを指定してください。');

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   calculateJumpRate,
   contrastRatio,
+  emphasisElements,
+  getEmphasisFeedback,
   getPersona,
   getScenario,
   jumpRateLabel,
@@ -25,6 +27,18 @@ test('contrast ratio returns known black-white and identical-color values', () =
   assert.equal(contrastRatio('#000000', '#ffffff'), 21);
   assert.equal(contrastRatio('#ffffff', '#ffffff'), 1);
   assert.throws(() => contrastRatio('#fff', '#ffffff'), /6桁/);
+});
+
+test('emphasis elements connect attention, meaning, and action without pretending to measure gaze', () => {
+  assert.deepEqual(emphasisElements.map((item) => item.id), ['burst', 'illustration', 'action-frame']);
+  assert.match(getEmphasisFeedback([]).title, /入口が弱い/);
+  assert.match(getEmphasisFeedback(['burst']).path, /見出し/);
+  assert.match(getEmphasisFeedback(['illustration']).path, /イラスト/);
+  assert.match(getEmphasisFeedback(['action-frame']).path, /行動/);
+  const complete = getEmphasisFeedback(['burst', 'illustration', 'action-frame']);
+  assert.match(complete.title, /気づく.*理解する.*行動する/);
+  assert.equal(complete.path, '見出し → 忘れ物 → 出口へ');
+  assert.match(getEmphasisFeedback(['burst', 'burst']).title, /見出し/);
 });
 
 test('each scenario turns an observable state into an actionable target', () => {
