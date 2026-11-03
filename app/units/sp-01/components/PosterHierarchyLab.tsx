@@ -64,12 +64,12 @@ export function PosterHierarchyLab() {
         </div>
         <div className="hierarchy-controls">
           <fieldset><legend>見出しの大きさ</legend><div className="size-options">{headlineSizes.map((size) => <button key={size} type="button" className={headlineSize === size ? 'is-active' : ''} aria-pressed={headlineSize === size} onClick={() => setHeadlineSize(size)}><b>{size}</b><small>pt</small></button>)}</div></fieldset>
-          <fieldset className="emphasis-fieldset"><legend>強調要素（複数選択可）</legend><div className="emphasis-options">{emphasisElements.map((item) => <button key={item.id} type="button" className={hasEmphasis(item.id) ? 'is-active' : ''} aria-pressed={hasEmphasis(item.id)} onClick={() => toggleEmphasis(item.id)}><span aria-hidden="true">{item.symbol}</span><b>{item.label}</b><small>{item.role}</small></button>)}</div></fieldset>
-          <div className="attention-result" role="status" aria-live="polite"><span>視線の誘導予想</span><strong>{emphasisFeedback.title}</strong><p>{emphasisFeedback.detail}</p><small>{emphasisFeedback.path}</small></div>
           <div className="hierarchy-compact-settings">
             <fieldset><legend>アクセントカラー</legend><div className="palette-options">{palettes.map((item, index) => <button key={item.id} type="button" className={paletteIndex === index ? 'is-active' : ''} aria-pressed={paletteIndex === index} onClick={() => setPaletteIndex(index)}><i style={{ background: item.accent }} />{item.label}</button>)}</div></fieldset>
             <label className="safe-toggle"><input type="checkbox" checked={safeArea} onChange={(event) => setSafeArea(event.target.checked)} /><span>約5mmの安全領域</span></label>
           </div>
+          <fieldset className="emphasis-fieldset"><legend>強調要素（複数選択可）</legend><div className="emphasis-options">{emphasisElements.map((item) => <button key={item.id} type="button" className={hasEmphasis(item.id) ? 'is-active' : ''} aria-pressed={hasEmphasis(item.id)} onClick={() => toggleEmphasis(item.id)}><span aria-hidden="true">{item.symbol}</span><b>{item.label}</b><small>{item.role}</small></button>)}</div></fieldset>
+          <div className="attention-result" role="status" aria-live="polite"><span>視線の誘導予想</span><strong>{emphasisFeedback.title}</strong><p>{emphasisFeedback.detail}</p><small>{emphasisFeedback.path}</small></div>
           <div className="hierarchy-metrics">
             <div className="jump-result" aria-live="polite"><span>ジャンプ率</span><strong>{headlineSize} ÷ {bodySize} = {rate.toFixed(1)}</strong><p>{jumpRateLabel(rate)}</p></div>
             <div className="contrast-result"><span>参考コントラスト</span><b>{contrast.toFixed(2)} : 1</b><small>画面上の参考値。印刷結果を保証する値ではありません。</small></div>
