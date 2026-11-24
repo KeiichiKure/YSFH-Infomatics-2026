@@ -76,7 +76,64 @@ button, input { font: inherit; }
 .signal-wave::after { content: "∿"; position: absolute; inset: -28px 0 0; color: var(--coral); font: 100px/1 serif; overflow: hidden; }
 .bit-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 .bit-preview i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; color: white; background: var(--teal); font-size: 25px; font-style: normal; font-weight: 900; }
-.unit-list { max-width: 1000px; margin: 0 auto; padding: 40px 5vw 100px; }
+.home-manga { max-width: 1000px; margin: 0 auto; padding: 0 5vw 80px; }
+.home-manga-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  overflow: hidden;
+  border: 2px solid #241b38;
+  border-radius: 20px;
+  background: #241b38;
+  color: #fffaf6;
+  box-shadow: 8px 9px 0 #e7ddd3;
+}
+.home-manga-copy { align-self: center; padding: clamp(22px, 4vw, 42px); }
+.home-manga-episode {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  margin: 0 0 8px;
+  color: #ffd2a5;
+  font-size: 14px;
+  font-weight: 800;
+}
+.home-manga-copy h2 {
+  margin: 0;
+  font-size: clamp(25px, 3.5vw, 42px);
+  line-height: 1.24;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.home-manga-summary { margin: 14px 0 20px; max-width: 28em; color: #eee4f1; font-size: 15px; }
+.home-manga-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 6px 15px;
+  border-radius: 10px;
+  background: #ffd2a5;
+  color: #241b38;
+  font-size: 15px;
+  font-weight: 800;
+}
+.home-manga-banner:is(:hover, :focus-visible) .home-manga-action { background: #ffead7; }
+.home-manga-art { position: relative; min-height: 100%; }
+.home-manga-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+@media (max-width: 640px) {
+  .home-manga-banner { grid-template-columns: 1fr; }
+  .home-manga-art { order: -1; aspect-ratio: 16 / 9; min-height: 0; }
+}
+.unit-list { max-width: 1000px; margin: 0 auto; padding: 40px 5vw 56px; }
 .section-heading h2 { margin: 0 0 28px; font-size: clamp(30px, 5vw, 46px); }
 .unit-group-heading { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
 .unit-card {

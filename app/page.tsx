@@ -1,4 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import mangaCast from '@/public/images/manga-teaser/episode-0-cast.webp';
 
 export default function Home() {
   return (
@@ -174,6 +176,29 @@ export default function Home() {
           </div>
           <span className="unit-status">学習する →</span>
         </Link>
+      </section>
+
+      <section className="home-manga" aria-labelledby="home-manga-title">
+        <a
+          className="home-manga-banner"
+          href="https://bemyselfkt.github.io/DennoWorks/"
+          aria-labelledby="home-manga-title home-manga-action"
+          aria-describedby="home-manga-summary"
+        >
+          <div className="home-manga-copy">
+            <p className="home-manga-episode">学習漫画 <span aria-hidden="true">/</span> Episode 0</p>
+            <h2 id="home-manga-title">こちら、<wbr />電脳ワークス！</h2>
+            <p className="home-manga-summary" id="home-manga-summary">
+              文化祭の朝、ハルがパソコンの電源を入れると、中の仲間たちも動き出す。コンピュータが情報を処理するしくみを、物語を通して学べます。
+            </p>
+            <span className="home-manga-action" id="home-manga-action">
+              作品ページへ <span aria-hidden="true">→</span>
+            </span>
+          </div>
+          <div className="home-manga-art">
+            <Image src={mangaCast} alt="" sizes="(max-width: 640px) 90vw, 360px" />
+          </div>
+        </a>
       </section>
     </main>
   );
