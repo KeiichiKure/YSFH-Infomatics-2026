@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="description" content="実践事例報告会のポスター制作時にChatGPT Solへ伝えた指示を、要約と原文で紹介します。">
+<title>ポスター制作時のプロンプト｜理数情報ラボ</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #203553;
+  --accent: #216664;
+  --muted: #526779;
+  --rule: #cddbd9;
+  --paper: #fffcf4;
+  font-family: "BIZ UDPGothic", "Noto Sans JP", "Yu Gothic", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 1rem; line-height: 1.85; overflow-wrap: anywhere; }
+header, main, footer { width: min(calc(100% - 2.5rem), 56rem); margin-inline: auto; }
+header { padding-block: clamp(2rem, 7vw, 4.5rem) 1.75rem; border-bottom: 1px solid var(--rule); }
+.event { margin: 0 0 .75rem; font-size: .9rem; font-weight: 700; color: var(--accent); }
+h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.25; }
+.subtitle { margin: .85rem 0 0; color: var(--muted); font-size: 1.1rem; }
+.scope { margin: 1.15rem 0 0; }
+nav { margin-top: 1.25rem; }
+nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; list-style: none; margin: 0; padding: 0; }
+a, summary { color: var(--accent); text-underline-offset: .23em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+article { padding-block: 1.5rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
+h2 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.45rem); line-height: 1.45; }
+article p { margin: .6rem 0 0; }
+details { margin-top: .9rem; border: 1px solid var(--rule); border-radius: .35rem; background: #fff; }
+summary { padding: .6rem .9rem; font-weight: 700; cursor: pointer; }
+blockquote { margin: 0 .9rem .9rem; padding: .75rem 1rem; border-left: 3px solid var(--rule); background: #f5f8f6; white-space: pre-wrap; }
+footer { padding-block: 1.5rem 2.5rem; }
+</style>
+</head>
+<body>
+<header>
+  <p class="event">神奈川県高等学校教科研究会 情報部会 実践事例報告会</p>
+  <h1>ポスター制作時のプロンプト</h1>
+  <p class="subtitle">AIエージェントを用いた体験型Web教材開発</p>
+  <p class="scope">初版の制作と構成の見直しは要約で掲載しています。標本化の説明と冒頭の修正では、ChatGPT Solに入力した指示の原文を開けます。</p>
+  <nav aria-label="このページの目次">
+    <ul>
+      <li><a href="#initial">初版と構成</a></li>
+      <li><a href="#sampling">標本化と評価欄</a></li>
+      <li><a href="#opening">冒頭と制作情報</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+    <article id="initial">
+      <h2>初版の制作と構成の見直し</h2>
+      <p>AI教育学会での発表内容を基に、発表者の説明がなくても内容が伝わるA1横のポスターを作る。発表時点で完成している2026年の教材全体を対象とし、アンケート結果は現状の数値を用いる。教材リンクは教材一覧に置き、Web教材の制作記録は制作手順の欄に置く。教材例には標本化と２進数の画面を掲載する。</p>
+    </article>
+    <article id="sampling">
+      <h2>標本化の図と説明、評価欄の修正</h2>
+      <p>標本化周波数を12 Hzに調整し、共通プリントに沿って定理の説明を書き直す。評価欄の注記を削除する。</p>
+      <details>
+        <summary>指示の原文を表示</summary>
+        <blockquote>24,000Hzにすると線が重なって何も分からなくなるので、12Hzぐらいにしてください。
+標本化定理の説明で周期の話はしなくていいので、標本化定理が何かをもう少し分かりやすくプリントに基づき説明してください。
+03の「１校での自己評価であり、割合は・・・」の部分は削除してください。</blockquote>
+      </details>
+    </article>
+    <article id="opening">
+      <h2>冒頭の要約とポスター制作情報の修正</h2>
+      <p>ポスターの冒頭で、一斉授業の中での体験的な学びを伝える。右下に制作ツールとプロンプトへのリンクを設ける。</p>
+      <details>
+        <summary>指示の原文を表示</summary>
+        <blockquote>共通プリントを基に、条件を変えて試せる教材を開発。
+デジタル表現から情報デザイン、ネットワークへ広げた。
+という言葉ですが、広げたことは特にメインの内容ではないので、
+一斉に進行しつつ、個々の体験的な学びを促すことのできる学習環境を構築した
+みたいな表現にしてください。（表現は適切なものに変えてください）
+
+また、右下に、本ポスターはChatGPT Solで開発した旨を記載し、プロンプトも確認できるようにしてください。</blockquote>
+      </details>
+    </article>
+</main>
+<footer>
+  <a href="../development-record/">Web教材の初期開発の指示記録を読む</a>
+</footer>
+</body>
+</html>
