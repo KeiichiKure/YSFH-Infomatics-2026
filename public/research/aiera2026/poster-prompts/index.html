@@ -45,12 +45,15 @@ footer { padding-block: 1.5rem 2.5rem; }
   <p class="event">神奈川県高等学校教科研究会 情報部会 実践事例報告会</p>
   <h1>ポスター制作時のプロンプト</h1>
   <p class="subtitle">AIエージェントを用いた体験型Web教材開発</p>
-  <p class="scope">初版の制作と構成の見直しは要約で掲載しています。標本化の説明と冒頭の修正では、ChatGPT（GPT-6.2 Sol）に入力した指示の原文を開けます。</p>
+  <p class="scope">初版の制作と構成の見直しは要約で掲載しています。各修正では、ChatGPT（GPT-6.2 Sol）に入力した指示の原文を開けます。</p>
   <nav aria-label="このページの目次">
     <ul>
       <li><a href="#initial">初版と構成</a></li>
       <li><a href="#sampling">標本化と評価欄</a></li>
       <li><a href="#opening">冒頭と制作情報</a></li>
+      <li><a href="#prompt-page">プロンプトの公開方法</a></li>
+      <li><a href="#model-name">使用モデルの表記</a></li>
+      <li><a href="#survey-results">期末アンケートの反映</a></li>
     </ul>
   </nav>
 </header>
@@ -82,6 +85,33 @@ footer { padding-block: 1.5rem 2.5rem; }
 
 また、右下に、本ポスターはChatGPT Solで開発した旨を記載し、プロンプトも確認できるようにしてください。</blockquote>
       </details>
+    </article>
+    <article id="prompt-page">
+      <h2>プロンプトのWeb公開と右下のデザイン</h2>
+      <p>ポスターから制作時のプロンプトをWebページで読めるようにし、右下の制作情報欄を細い灰色の枠にする。</p>
+      <details>
+        <summary>指示の原文を表示</summary>
+        <blockquote>プロンプトの提示方法ですが、下記の制作記録のようにWebページにアップし、リンクをクリックすることで閲覧できるようにしてください。
+また、ポスター内でも、緑背景等を使って表示する必要はなく、灰色枠ぐらいにしてあまり目立たないようにしてください。
+<a href="https://keiichikure.github.io/YSFH-Infomatics-2026/research/aiera2026/development-record/">https://keiichikure.github.io/YSFH-Infomatics-2026/research/aiera2026/development-record/</a></blockquote>
+      </details>
+    </article>
+    <article id="model-name">
+      <h2>使用モデル名の明記</h2>
+      <p>ポスター右下の制作表記を、使ったモデルが分かる「ChatGPT（GPT-6.2 Sol）」にする。</p>
+      <details>
+        <summary>指示の原文を表示</summary>
+        <blockquote>ChatGPT GPT-6.2 Solに変更してください。表記の方法は、分かりやすいように調整してください。</blockquote>
+      </details>
+    </article>
+    <article id="survey-results">
+      <h2>期末アンケート結果の反映と詳細ページの公開</h2>
+      <p>期末アンケートからWeb教材に関する主な結果をポスターに反映する。詳しい集計とWeb教材に関連する自由記述をまとめたページに、ポスターからリンクする。</p>
+      <details>
+        <summary>指示の原文を表示</summary>
+        <blockquote>フォルダにアンケート結果を保存しました。必要なところをポスターに利用してください。詳しい結果は、Webページで作成し、リンクをクリックしたら結果や自由記述（Web教材に関連のあるもの）が閲覧できるようにしてください。</blockquote>
+      </details>
+      <p><a href="../survey-results/">期末アンケートの集計・自由記述を読む</a></p>
     </article>
 </main>
 <footer>
