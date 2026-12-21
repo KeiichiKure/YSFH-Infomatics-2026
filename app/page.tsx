@@ -146,6 +146,19 @@ export default function Home() {
           <span className="unit-status">学習する →</span>
         </Link>
         <div className="section-heading unit-group-heading">
+          <p className="eyebrow">UNIT 04</p>
+          <h2>プログラミングとシミュレーション</h2>
+        </div>
+        <Link className="unit-card unit-card-active" href="/units/04-01/">
+          <span className="unit-number">04-01</span>
+          <div>
+            <h3>プログラミングの基本</h3>
+            <span className="textbook-page">教科書 pp.90–99</span>
+            <p>Pythonの書き方を試し、変数・条件分岐・繰り返しの動きを1行ずつ追う</p>
+          </div>
+          <span className="unit-status">学習する →</span>
+        </Link>
+        <div className="section-heading unit-group-heading">
           <p className="eyebrow">UNIT 05</p>
           <h2>情報通信ネットワーク</h2>
         </div>
