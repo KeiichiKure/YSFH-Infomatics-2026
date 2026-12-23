@@ -41,22 +41,34 @@ const comparison: Question[] = [
     },
     reason: '<= は「以下」。80より小さい点数も、ちょうど80点も範囲に入ります。',
   },
-  { label: 'ちょうど3も含む', expression: '3 □ 3', choices: ['<', '>', '<='], answer: '<=', reason: '<= は「左が右以下」。3ちょうどを含めるなら「=」が付いたこの記号です。' },
+  {
+    label: '3以上（3も含む）',
+    context: '個数を表すcountが3と4のときはTRUE、2のときはFALSEになる記号を選ぼう。',
+    expression: 'count □ 3',
+    choices: ['>', '>=', '<='],
+    answer: '>=',
+    comparisonResults: {
+      '>': '2個 → False\n3個 → False\n4個 → True',
+      '>=': '2個 → False\n3個 → True\n4個 → True',
+      '<=': '2個 → True\n3個 → True\n4個 → False',
+    },
+    reason: '>= は「以上」。3より多い場合と、ちょうど3個の場合の両方が範囲に入ります。',
+  },
 ];
 
 const logic: Question[] = [
   {
     label: 'and｜両方',
-    context: '合格にはテスト70点以上とレポート提出の両方が必要です。report_submittedは提出済みかどうかを表します。',
-    expression: 'score = 75\nreport_submitted = False\n\nscore >= 70 and report_submitted',
+    context: '数学も英語も70点以上なら合格です。math_scoreは数学、english_scoreは英語の点数です。',
+    expression: 'math_score = 75\nenglish_score = 65\n\nprint(math_score >= 70 and english_score >= 70)',
     choices: ['TRUE', 'FALSE'],
     answer: 'FALSE',
-    reason: '75点は70点以上なので左はTrue。レポートは未提出なので右はFalse。andは両方がTrueのときだけTrueです。',
+    reason: '数学は75点で70点以上なのでTrue。英語は65点で70点に届かないのでFalse。andは両方がTrueのときだけTrueです。',
   },
   {
     label: 'or｜少なくとも一方',
     context: '本試験か再試験のいずれかで80点以上なら合格です。retake_scoreは再試験の点数です。',
-    expression: 'score = 75\nretake_score = 85\n\nscore >= 80 or retake_score >= 80',
+    expression: 'score = 75\nretake_score = 85\n\nprint(score >= 80 or retake_score >= 80)',
     choices: ['TRUE', 'FALSE'],
     answer: 'TRUE',
     reason: '本試験の75点は条件を満たさずFalse。再試験の85点は条件を満たすのでTrue。orは少なくとも一方がTrueならTrueです。',
@@ -64,7 +76,7 @@ const logic: Question[] = [
   {
     label: 'not｜反対',
     context: '80点以上なら合格です。補習が必要なのは、合格の条件が成り立たないときです。',
-    expression: 'score = 75\n\nnot (score >= 80)',
+    expression: 'score = 75\n\nprint(not (score >= 80))',
     choices: ['TRUE', 'FALSE'],
     answer: 'TRUE',
     reason: '75点は80点以上ではないので、括弧の中はFalse。notで反対のTrueになり、補習が必要です。',
@@ -126,11 +138,11 @@ export function ComparisonQuiz() {
       <div className="py-lab-grid">
         <div className="py-controls">
           <div className="py-actions" aria-label="点数を選ぶ">
-            {[85, 75, 80].map(value => <button key={value} type="button" aria-pressed={points === value}
+            {[85, 80].map(value => <button key={value} type="button" aria-pressed={points === value}
               onClick={() => { setPoints(value); setAnswer(undefined); }}><code>score = {value}</code></button>)}
           </div>
-          <pre className="py-code"><code>{'score = ' + points + '\n\nscore >= 80'}</code></pre>
-          <p>この条件式の結果はどちら？</p>
+          <pre className="py-code"><code>{'score = ' + points + '\nprint(score >= 80)'}</code></pre>
+          <p>このプログラムの実行結果はどちら？</p>
           <div className="py-actions" aria-label="答えの選択肢">
             <button type="button" aria-pressed={answer === true} onClick={() => setAnswer(true)}>TRUE</button>
             <button type="button" aria-pressed={answer === false} onClick={() => setAnswer(false)}>FALSE</button>
@@ -140,8 +152,8 @@ export function ComparisonQuiz() {
           <h4>答えと理由</h4>
           {answer === undefined ? <p><code>score</code>に入っている点数を読み、80と比べよう。</p> : <>
             <p>{answer === result ? '✓ 正解。' : '× 答えを確認しよう。'}</p>
-            <pre><code>{points} &gt;= 80 → {result ? 'True' : 'False'}</code></pre>
-            <p>{points === 80 ? '「以上」には80点ちょうどを含みます。' : result ? '85点は80点以上なので、条件が成り立ちます。' : '75点は80点より小さいので、条件は成り立ちません。'}</p>
+            <ConsoleOutput value={result ? 'True' : 'False'} />
+            <p>{points === 80 ? '「以上」には80点ちょうどを含みます。' : '85点は80点以上なので、条件が成り立ちます。'}</p>
           </>}
         </div>
       </div>

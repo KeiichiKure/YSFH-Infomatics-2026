@@ -167,6 +167,7 @@ export default function ProgrammingUnit() {
         </table>
         <p><code>{'int("12.5")'}</code>はエラーになります。<code>int()</code>に文字列を渡すときは、<code>{'"12"'}</code>のように整数の形で書かれている必要があります。</p>
       </section>
+      <TypeLab />
       <div className="py-colab-task">
         <h3><code>int(input())</code>で入力と変換を1行に書く</h3>
         <p>下の2通りは、どちらも点数を入力して整数に変換し、<code>score</code>に入れます。1行に書いたときも、まず内側の<code>input()</code>で入力を待ち、その結果を外側の<code>int()</code>に渡します。</p>
@@ -176,7 +177,6 @@ export default function ProgrammingUnit() {
         </div>
         <p>小数があり得る半径なら、<code>{'radius = float(input("半径は？"))'}</code>と書けます。</p>
       </div>
-      <TypeLab />
       <ColabTask label="ノートブックの円の面積を試す">
         <p>半径に<code>2</code>と<code>2.5</code>を入れて比べます。<code>float(input(...))</code>の内側から、入力、変換、代入の順に読んでみよう。</p>
       </ColabTask>
