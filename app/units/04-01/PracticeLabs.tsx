@@ -13,7 +13,7 @@ export function TypeLab() {
   const numberTotal = Number(value) + 1;
 
   return <section className="py-lab" aria-labelledby="type-title">
-    <h3 id="type-title">入力した「12」に「1」を足すと？</h3>
+    <h3 id="type-title">入力した値を、文字列と数値で比べる</h3>
     <div className="py-lab-grid">
       <div className="py-controls">
         <label htmlFor="type-input">入力する値</label>
@@ -23,7 +23,7 @@ export function TypeLab() {
           const mode = event.target.value;
           if (mode === 'str' || mode === 'int' || mode === 'float') setType(mode);
           setShow(false);
-        }}><option value="str">文字列のまま使う</option><option value="int">intで整数に変換</option><option value="float">floatで小数を扱う</option></select>
+        }}><option value="str">str｜文字列のまま使う</option><option value="int">int｜整数に変換する</option><option value="float">float｜小数を扱える数値に変換する</option></select>
         <button type="button" className="py-primary" onClick={() => setShow(true)}>結果を見る</button>
       </div>
       <div className="py-controls">
@@ -32,7 +32,7 @@ export function TypeLab() {
           <h4>結果</h4>
           {!show ? <p>12と1がつながるか、足し算になるか予想してから試そう。</p>
             : type === 'str' ? <><p className="py-trace-expression"><code>{`${JSON.stringify(value)} + "1"`}</code></p><output>{value + '1'}</output><p>文字列同士の <code>+</code> は、左と右をつなげます。</p></>
-            : !valid ? <p>△ {type === 'int' ? '整数の形で入力します。「12.5」のような文字列はintにそのまま渡せません。' : '12や12.5のように数字を書いてください。'} </p>
+            : !valid ? <p>△ {type === 'int' ? 'ValueError。「12.5」は整数の形の文字列ではありません。小数ならfloat()を使います。' : 'ValueError。12や12.5のように数値に変換できる文字を入力します。'} </p>
             : <><p className="py-trace-expression"><code>{`${type}(${JSON.stringify(value)}) + 1`}</code></p><output>{type === 'float' && Number.isInteger(numberTotal) ? numberTotal.toFixed(1) : numberTotal}</output><p>引用符で囲まれた入力を数値に変換してから、1を足します。</p></>}
         </div>
       </div>

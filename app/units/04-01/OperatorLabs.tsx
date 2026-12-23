@@ -3,14 +3,24 @@
 import { useState } from 'react';
 import { CodeLines, ConsoleOutput, StepControls, ValueMove } from './TraceUi';
 
-type Question = { label: string; expression: string; choices: string[]; answer: string; reason: string };
+type Question = {
+  label: string;
+  expression: string;
+  choices: string[];
+  answer: string;
+  reason: string;
+  context?: string;
+  comparisonResults?: Record<string, string>;
+};
 
 const arithmetic: Question[] = [
   { label: '足し算', expression: 'print(8 + 3)', choices: ['5', '11', '24'], answer: '11', reason: '+ は足し算。8に3を足すと11になります。' },
   { label: '引き算', expression: 'print(8 - 3)', choices: ['5', '11', '24'], answer: '5', reason: '- は引き算。8から3を引くと5です。' },
   { label: '掛け算', expression: 'print(8 * 3)', choices: ['11', '24', '83'], answer: '24', reason: '* は掛け算。8を3つ分足すと24です。' },
   { label: '割り算', expression: 'print(8 / 2)', choices: ['4', '4.0', '16'], answer: '4.0', reason: '/ は割り算。割り切れたときも、Pythonでは小数を扱えるfloat型で4.0と表示されます。' },
-  { label: '余り', expression: 'print(8 % 3)', choices: ['2', '3', '6'], answer: '2', reason: '% は割った余り。8から3を2回引くと2が残ります。' },
+  { label: '切り捨て除算', expression: 'print(11 // 4)', choices: ['2', '3', '2.75'], answer: '2', reason: '11 ÷ 4 は2.75です。// はその結果以下の最大の整数を返すので2。3は余りです。' },
+  { label: '余り', expression: 'print(11 % 4)', choices: ['2', '3', '2.75'], answer: '3', reason: '11 = 4 × 2 + 3。4が2組できて、3が残ります。% で求めるのは残った3です。' },
+  { label: 'べき乗', expression: 'print(3 ** 4)', choices: ['7', '12', '81'], answer: '81', reason: '** はべき乗。3を4回掛け合わせるので、3 × 3 × 3 × 3 = 81です。' },
   { label: '計算の順番', expression: 'print(2 + 3 * 4)', choices: ['14', '20', '24'], answer: '14', reason: '先に 3 * 4 を計算して12、次に2を足して14。足し算を先にしたいときは (2 + 3) * 4 と書きます。' },
 ];
 
@@ -18,14 +28,47 @@ const comparison: Question[] = [
   { label: '等しい', expression: '4 □ 4', choices: ['=', '==', '!='], answer: '==', reason: '4と4は同じなので == で True になります。= は代入、!= は「等しくない」です。' },
   { label: '等しくない', expression: '4 □ 7', choices: ['==', '!=', '>'], answer: '!=', reason: '左右の値が違うとき、!= は True になります。== は値が同じときに True です。' },
   { label: '不等号の向き', expression: '5 □ 8', choices: ['<', '>', '=='], answer: '<', reason: '< は「左が右より小さい」。不等号の開いている側に、大きい数が来ます。' },
-  { label: 'ちょうど80も含む', expression: '80 □ 80', choices: ['>', '>=', '<'], answer: '>=', reason: '>= は「左が右以上」。左右が同じでも True になります。> だと False です。' },
+  {
+    label: '80以下（80も含む）',
+    context: 'scoreが79と80のときはTRUE、81のときはFALSEになる記号を選ぼう。',
+    expression: 'score □ 80',
+    choices: ['<', '<=', '>='],
+    answer: '<=',
+    comparisonResults: {
+      '<': '79点 → True\n80点 → False\n81点 → False',
+      '<=': '79点 → True\n80点 → True\n81点 → False',
+      '>=': '79点 → False\n80点 → True\n81点 → True',
+    },
+    reason: '<= は「以下」。80より小さい点数も、ちょうど80点も範囲に入ります。',
+  },
   { label: 'ちょうど3も含む', expression: '3 □ 3', choices: ['<', '>', '<='], answer: '<=', reason: '<= は「左が右以下」。3ちょうどを含めるなら「=」が付いたこの記号です。' },
 ];
 
 const logic: Question[] = [
-  { label: 'and｜両方', expression: '70 >= 60 and 70 >= 80', choices: ['True', 'False'], answer: 'False', reason: '70点は60点以上ですが、80点以上ではありません。andは両方が成り立つときだけTrueです。' },
-  { label: 'or｜少なくとも一方', expression: '70 >= 60 or 70 >= 80', choices: ['True', 'False'], answer: 'True', reason: '右側はFalseですが、左側はTrueです。orは少なくとも一方がTrueならTrueです。両方がTrueでも成り立ちます。' },
-  { label: 'not｜反対', expression: 'not (70 >= 80)', choices: ['True', 'False'], answer: 'True', reason: 'まず括弧の中を判定します。70は80以上ではないのでFalse。notでそれを反対にするとTrueです。' },
+  {
+    label: 'and｜両方',
+    context: '合格にはテスト70点以上とレポート提出の両方が必要です。report_submittedは提出済みかどうかを表します。',
+    expression: 'score = 75\nreport_submitted = False\n\nscore >= 70 and report_submitted',
+    choices: ['TRUE', 'FALSE'],
+    answer: 'FALSE',
+    reason: '75点は70点以上なので左はTrue。レポートは未提出なので右はFalse。andは両方がTrueのときだけTrueです。',
+  },
+  {
+    label: 'or｜少なくとも一方',
+    context: '本試験か再試験のいずれかで80点以上なら合格です。retake_scoreは再試験の点数です。',
+    expression: 'score = 75\nretake_score = 85\n\nscore >= 80 or retake_score >= 80',
+    choices: ['TRUE', 'FALSE'],
+    answer: 'TRUE',
+    reason: '本試験の75点は条件を満たさずFalse。再試験の85点は条件を満たすのでTrue。orは少なくとも一方がTrueならTrueです。',
+  },
+  {
+    label: 'not｜反対',
+    context: '80点以上なら合格です。補習が必要なのは、合格の条件が成り立たないときです。',
+    expression: 'score = 75\n\nnot (score >= 80)',
+    choices: ['TRUE', 'FALSE'],
+    answer: 'TRUE',
+    reason: '75点は80点以上ではないので、括弧の中はFalse。notで反対のTrueになり、補習が必要です。',
+  },
 ];
 
 function ExpressionQuiz({ id, title, questionText, questions, comparisonMode = false }: {
@@ -45,7 +88,8 @@ function ExpressionQuiz({ id, title, questionText, questions, comparisonMode = f
     </div>
     <div className="py-lab-grid">
       <div className="py-controls">
-        <p>{questionText}</p>
+        {question.context && <p>{question.context}</p>}
+        {(!question.context || !comparisonMode) && <p>{questionText}</p>}
         <pre className="py-code"><code>{question.expression}</code></pre>
         <div className="py-actions py-answer-options" aria-label="答えの選択肢">
           {question.choices.map(option => <button type="button" key={option} aria-pressed={choice === option}
@@ -55,7 +99,9 @@ function ExpressionQuiz({ id, title, questionText, questions, comparisonMode = f
       <div className="py-result" role="status" data-kind={choice ? (correct ? 'correct' : 'error') : undefined}>
         <h4>答えと理由</h4>
         {choice ? <><p>{correct ? `✓ 正解。${question.answer}` : `× ${choice}を選びました。答えは${question.answer}です。`}</p>
-          {comparisonMode && <pre><code>{question.expression.replace('□', choice)} → {choice === '=' ? 'SyntaxError' : correct ? 'True' : 'False'}</code></pre>}
+          {comparisonMode && <pre><code>{question.expression.replace('□', choice)}{question.comparisonResults
+            ? '\n' + question.comparisonResults[choice]
+            : ' → ' + (choice === '=' ? 'SyntaxError' : correct ? 'True' : 'False')}</code></pre>}
           <p>{question.reason}</p></> : <p>左の式を読んで、予想した答えを選ぼう。</p>}
       </div>
     </div>
@@ -70,21 +116,42 @@ export function ArithmeticQuiz() {
 
 export function ComparisonQuiz() {
   const [points, setPoints] = useState(85);
+  const [answer, setAnswer] = useState<boolean>();
+  const result = points >= 80;
+
   return <>
     <section className="py-lab" aria-labelledby="truth-title">
       <h3 id="truth-title">条件が「成り立つ」とは？</h3>
-      <p>条件は、答えが「はい」か「いいえ」で決まる問いです。Pythonでは「はい」を <code>True</code>、「いいえ」を <code>False</code> と表します。</p>
-      <div className="py-lab-grid"><div className="py-controls"><h4>「80点以上ですか？」</h4><div className="py-actions">
-        {[85, 75].map(value => <button key={value} type="button" aria-pressed={points === value} onClick={() => setPoints(value)}>{value}点で確かめる</button>)}
-      </div><pre className="py-code"><code>{points} &gt;= 80</code></pre></div>
-      <div className="py-result" role="status"><h4>{points >= 80 ? 'True｜はい' : 'False｜いいえ'}</h4><p>{points}点は80点以上{points >= 80 ? 'です。条件が成り立ちます。' : 'ではありません。条件は成り立ちません。'}</p></div></div>
+      <p><code>score</code>は点数につけた名前です。<code>score &gt;= 80</code>は「点数は80点以上か？」を調べます。成り立つときはTRUE、成り立たないときはFALSEです。Pythonのコードや出力では <code>True</code>、<code>False</code> と書きます。</p>
+      <div className="py-lab-grid">
+        <div className="py-controls">
+          <div className="py-actions" aria-label="点数を選ぶ">
+            {[85, 75, 80].map(value => <button key={value} type="button" aria-pressed={points === value}
+              onClick={() => { setPoints(value); setAnswer(undefined); }}><code>score = {value}</code></button>)}
+          </div>
+          <pre className="py-code"><code>{'score = ' + points + '\n\nscore >= 80'}</code></pre>
+          <p>この条件式の結果はどちら？</p>
+          <div className="py-actions" aria-label="答えの選択肢">
+            <button type="button" aria-pressed={answer === true} onClick={() => setAnswer(true)}>TRUE</button>
+            <button type="button" aria-pressed={answer === false} onClick={() => setAnswer(false)}>FALSE</button>
+          </div>
+        </div>
+        <div className="py-result" role="status" data-kind={answer === undefined ? undefined : (answer === result ? 'correct' : 'error')}>
+          <h4>答えと理由</h4>
+          {answer === undefined ? <p><code>score</code>に入っている点数を読み、80と比べよう。</p> : <>
+            <p>{answer === result ? '✓ 正解。' : '× 答えを確認しよう。'}</p>
+            <pre><code>{points} &gt;= 80 → {result ? 'True' : 'False'}</code></pre>
+            <p>{points === 80 ? '「以上」には80点ちょうどを含みます。' : result ? '85点は80点以上なので、条件が成り立ちます。' : '75点は80点より小さいので、条件は成り立ちません。'}</p>
+          </>}
+        </div>
+      </div>
     </section>
-    <ExpressionQuiz id="comparison-title" title="記号を入れて、条件を成り立たせる" questionText="□に入れると「はい」になる記号はどれ？" questions={comparison} comparisonMode />
+    <ExpressionQuiz id="comparison-title" title="記号を入れて、条件を成り立たせる" questionText="□に入れるとTRUEになる記号はどれ？" questions={comparison} comparisonMode />
   </>;
 }
 
 export function LogicQuiz() {
-  return <ExpressionQuiz id="logic-title" title="条件をつなぐ｜and・or・not" questionText="左右の条件や括弧の中を先に調べよう。式全体の答えはTrueとFalseのどちら？" questions={logic} />;
+  return <ExpressionQuiz id="logic-title" title="条件をつなぐ｜and・or・not" questionText="左右の条件や括弧の中を先に調べよう。式全体の答えはTRUEとFALSEのどちら？" questions={logic} />;
 }
 
 const assignmentFrames = [

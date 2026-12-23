@@ -154,7 +154,28 @@ export default function ProgrammingUnit() {
         </tbody></table>
         <p>算術では、例えば <code>2 + 3 * 4</code> は掛け算を先に行って14です。<code>(2 + 3) * 4</code> と書くと、括弧を先に計算して20になります。</p>
       </Details>
-      <p><code>input()</code>で受け取った値は文字列です。入力した値を計算に使うときは、整数なら<code>int()</code>、小数があり得るなら<code>float()</code>で変換します。</p>
+      <section className="py-lab" aria-labelledby="input-types-title">
+        <h3 id="input-types-title">inputで受け取った値は、まず文字列になる</h3>
+        <p><code>{'input("点数は？")'}</code>を実行すると、Colabに「点数は？」と表示され、入力を待ちます。<code>12</code>と打ってEnterを押すと、入力した文字が<code>{'"12"'}</code>という文字列として返ります。名前を受け取るなら、そのまま使えます。点数を計算するなら、数値に変換します。</p>
+        <table className="py-table">
+          <thead><tr><th scope="col" style={{ width: '28%' }}>値の型</th><th scope="col" style={{ width: '19%' }}>例</th><th scope="col">使い方</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>str</code><br />文字列</th><td><code>{'"12"'}</code><br /><code>{'"横浜"'}</code></td><td>名前、文章、先頭の0を残したい番号に使います。<code>{'"12" + "1"'}</code>は文字がつながって<code>{'"121"'}</code>です。</td></tr>
+            <tr><th scope="row"><code>int</code><br />整数</th><td><code>12</code><br /><code>-3</code></td><td>個数や整数の点数に使います。<code>{'int("12")'}</code>で文字列を整数の12に変換すると、1を足して13になります。</td></tr>
+            <tr><th scope="row"><code>float</code><br />浮動小数点数</th><td><code>12.5</code><br /><code>12.0</code></td><td>気温や半径など、小数を含む計算に使います。<code>{'float("12.5")'}</code>で12.5に変換すると、1を足して13.5になります。</td></tr>
+          </tbody>
+        </table>
+        <p><code>{'int("12.5")'}</code>はエラーになります。<code>int()</code>に文字列を渡すときは、<code>{'"12"'}</code>のように整数の形で書かれている必要があります。</p>
+      </section>
+      <div className="py-colab-task">
+        <h3><code>int(input())</code>で入力と変換を1行に書く</h3>
+        <p>下の2通りは、どちらも点数を入力して整数に変換し、<code>score</code>に入れます。1行に書いたときも、まず内側の<code>input()</code>で入力を待ち、その結果を外側の<code>int()</code>に渡します。</p>
+        <div className="py-duo py-elif-example">
+          <div><h4>2行で書く</h4><pre className="py-code"><code>{'raw = input("点数は？")\nscore = int(raw)'}</code></pre></div>
+          <div><h4>1行で書く</h4><pre className="py-code"><code>{'score = int(input("点数は？"))'}</code></pre></div>
+        </div>
+        <p>小数があり得る半径なら、<code>{'radius = float(input("半径は？"))'}</code>と書けます。</p>
+      </div>
       <TypeLab />
       <ColabTask label="ノートブックの円の面積を試す">
         <p>半径に<code>2</code>と<code>2.5</code>を入れて比べます。<code>float(input(...))</code>の内側から、入力、変換、代入の順に読んでみよう。</p>
