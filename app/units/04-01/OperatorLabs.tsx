@@ -10,6 +10,7 @@ type Question = {
   answer: string;
   reason: string;
   context?: string;
+  output?: string;
   comparisonResults?: Record<string, string>;
 };
 
@@ -22,6 +23,22 @@ const arithmetic: Question[] = [
   { label: '余り', expression: 'print(11 % 4)', choices: ['2', '3', '2.75'], answer: '3', reason: '11 = 4 × 2 + 3。4が2組できて、3が残ります。% で求めるのは残った3です。' },
   { label: 'べき乗', expression: 'print(3 ** 4)', choices: ['7', '12', '81'], answer: '81', reason: '** はべき乗。3を4回掛け合わせるので、3 × 3 × 3 × 3 = 81です。' },
   { label: '計算の順番', expression: 'print(2 + 3 * 4)', choices: ['14', '20', '24'], answer: '14', reason: '先に 3 * 4 を計算して12、次に2を足して14。足し算を先にしたいときは (2 + 3) * 4 と書きます。' },
+];
+
+const conditionChoices = ['TRUE', 'FALSE', 'エラーとなる'];
+
+const conditionResults: Question[] = [
+  { label: 'score = 85', expression: 'score = 85\nprint(score >= 80)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: 'scoreは85。85 >= 80は成り立つので、Trueが表示されます。' },
+  { label: 'score = 80', expression: 'score = 80\nprint(score >= 80)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: '「以上」には80点ちょうどを含みます。80 >= 80は成り立つので、Trueが表示されます。' },
+  { label: 'score = 79', expression: 'score = 79\nprint(score >= 80)', choices: conditionChoices, answer: 'FALSE', output: 'False', reason: 'scoreは79。79は80未満なので、79 >= 80は成り立たず、Falseが表示されます。' },
+  {
+    label: '= を使った条件',
+    expression: 'score = 80\nif score = 80:\n    print("80点です")',
+    choices: conditionChoices,
+    answer: 'エラーとなる',
+    output: 'SyntaxError: invalid syntax',
+    reason: '1行目の = は、scoreに80を入れる代入です。2行目で「scoreが80と等しい」を調べるには、if score == 80: と書きます。',
+  },
 ];
 
 const comparison: Question[] = [
@@ -83,25 +100,38 @@ const logic: Question[] = [
   },
 ];
 
-function ExpressionQuiz({ id, title, questionText, questions, comparisonMode = false }: {
-  id: string; title: string; questionText: string; questions: Question[]; comparisonMode?: boolean;
+function ExpressionQuiz({ id, title, questionText, questions, comparisonQuestions }: {
+  id: string; title: string; questionText: string; questions: Question[]; comparisonQuestions?: Question[];
 }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
-  const question = questions[index];
+  const allQuestions = comparisonQuestions ? [...questions, ...comparisonQuestions] : questions;
+  const question = allQuestions[index];
+  const comparisonMode = index >= questions.length;
   const choice = answers[index];
   const correct = choice === question.answer;
-  const allCorrect = questions.every((item, number) => answers[number] === item.answer);
+  const correctCount = allQuestions.filter((item, number) => answers[number] === item.answer).length;
+
+  function questionButtons(items: Question[], offset = 0) {
+    return <div className="py-actions py-question-nav" aria-label="問題を選ぶ">
+      {items.map((item, number) => <button key={item.label} type="button" aria-pressed={number + offset === index}
+        onClick={() => setIndex(number + offset)}>{item.label}</button>)}
+    </div>;
+  }
 
   return <section className="py-lab" aria-labelledby={id}>
     <h3 id={id}>{title}</h3>
-    <div className="py-actions py-question-nav" aria-label="問題を選ぶ">
-      {questions.map((item, number) => <button key={item.label} type="button" aria-pressed={number === index} onClick={() => setIndex(number)}>{item.label}</button>)}
-    </div>
+    {comparisonQuestions ? <>
+      <p><code>score &gt;= 80</code>のように、成り立つかどうかを調べる式を<span className="py-term">条件式</span>といいます。成り立てば<code>True</code>、成り立たなければ<code>False</code>です。<code>print()</code>で判定結果を表示できます。</p>
+      <div className="py-lab-grid">
+        <div className="py-controls"><h4>条件式の結果を予想する</h4>{questionButtons(questions)}</div>
+        <div className="py-controls"><h4 id="comparison-title">記号を入れて、条件を成り立たせる</h4>{questionButtons(comparisonQuestions, questions.length)}</div>
+      </div>
+    </> : questionButtons(questions)}
     <div className="py-lab-grid">
       <div className="py-controls">
         {question.context && <p>{question.context}</p>}
-        {(!question.context || !comparisonMode) && <p>{questionText}</p>}
+        {comparisonMode ? (!question.context && <p>□に入れるとTRUEになる記号はどれ？</p>) : <p>{questionText}</p>}
         <pre className="py-code"><code>{question.expression}</code></pre>
         <div className="py-actions py-answer-options" aria-label="答えの選択肢">
           {question.choices.map(option => <button type="button" key={option} aria-pressed={choice === option}
@@ -111,14 +141,15 @@ function ExpressionQuiz({ id, title, questionText, questions, comparisonMode = f
       <div className="py-result" role="status" data-kind={choice ? (correct ? 'correct' : 'error') : undefined}>
         <h4>答えと理由</h4>
         {choice ? <><p>{correct ? `✓ 正解。${question.answer}` : `× ${choice}を選びました。答えは${question.answer}です。`}</p>
+          {question.output && <ConsoleOutput value={question.output} error={question.answer === 'エラーとなる'} />}
           {comparisonMode && <pre><code>{question.expression.replace('□', choice)}{question.comparisonResults
             ? '\n' + question.comparisonResults[choice]
             : ' → ' + (choice === '=' ? 'SyntaxError' : correct ? 'True' : 'False')}</code></pre>}
           <p>{question.reason}</p></> : <p>左の式を読んで、予想した答えを選ぼう。</p>}
       </div>
     </div>
-    <p className="py-note" aria-live="polite">{allCorrect ? '✓ 全ての問題で答えを確かめました。' : `正解 ${questions.filter((item, number) => answers[number] === item.answer).length} / ${questions.length}`}</p>
-    {comparisonMode && <p><code>True</code>になったときに処理するのが <code>if</code> です。<a className="py-text-link" href="#branch">第5節で、選んだ条件式と実行行を確かめる</a></p>}
+    <p className="py-note" aria-live="polite">{correctCount === allQuestions.length ? '✓ 全ての問題で答えを確かめました。' : `正解 ${correctCount} / ${allQuestions.length}`}</p>
+    {comparisonQuestions && <p><code>True</code>になったときに処理するのが <code>if</code> です。<a className="py-text-link" href="#branch">第5節で、選んだ条件式と実行行を確かめる</a></p>}
   </section>;
 }
 
@@ -127,39 +158,8 @@ export function ArithmeticQuiz() {
 }
 
 export function ComparisonQuiz() {
-  const [points, setPoints] = useState(85);
-  const [answer, setAnswer] = useState<boolean>();
-  const result = points >= 80;
-
-  return <>
-    <section className="py-lab" aria-labelledby="truth-title">
-      <h3 id="truth-title">条件が「成り立つ」とは？</h3>
-      <p><code>score</code>は点数につけた名前です。<code>score &gt;= 80</code>は「点数は80点以上か？」を調べます。成り立つときはTRUE、成り立たないときはFALSEです。Pythonのコードや出力では <code>True</code>、<code>False</code> と書きます。</p>
-      <div className="py-lab-grid">
-        <div className="py-controls">
-          <div className="py-actions" aria-label="点数を選ぶ">
-            {[85, 80].map(value => <button key={value} type="button" aria-pressed={points === value}
-              onClick={() => { setPoints(value); setAnswer(undefined); }}><code>score = {value}</code></button>)}
-          </div>
-          <pre className="py-code"><code>{'score = ' + points + '\nprint(score >= 80)'}</code></pre>
-          <p>このプログラムの実行結果はどちら？</p>
-          <div className="py-actions" aria-label="答えの選択肢">
-            <button type="button" aria-pressed={answer === true} onClick={() => setAnswer(true)}>TRUE</button>
-            <button type="button" aria-pressed={answer === false} onClick={() => setAnswer(false)}>FALSE</button>
-          </div>
-        </div>
-        <div className="py-result" role="status" data-kind={answer === undefined ? undefined : (answer === result ? 'correct' : 'error')}>
-          <h4>答えと理由</h4>
-          {answer === undefined ? <p><code>score</code>に入っている点数を読み、80と比べよう。</p> : <>
-            <p>{answer === result ? '✓ 正解。' : '× 答えを確認しよう。'}</p>
-            <ConsoleOutput value={result ? 'True' : 'False'} />
-            <p>{points === 80 ? '「以上」には80点ちょうどを含みます。' : '85点は80点以上なので、条件が成り立ちます。'}</p>
-          </>}
-        </div>
-      </div>
-    </section>
-    <ExpressionQuiz id="comparison-title" title="記号を入れて、条件を成り立たせる" questionText="□に入れるとTRUEになる記号はどれ？" questions={comparison} comparisonMode />
-  </>;
+  return <ExpressionQuiz id="truth-title" title="条件が「成り立つ」とは？"
+    questionText="このプログラムの実行結果はどれ？" questions={conditionResults} comparisonQuestions={comparison} />;
 }
 
 export function LogicQuiz() {
