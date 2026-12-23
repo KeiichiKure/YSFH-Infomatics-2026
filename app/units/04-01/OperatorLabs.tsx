@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CodeLines, ConsoleOutput, StepControls, ValueMove } from './TraceUi';
 
 type Question = {
@@ -11,7 +11,6 @@ type Question = {
   reason: string;
   context?: string;
   output?: string;
-  comparisonResults?: Record<string, string>;
 };
 
 const arithmetic: Question[] = [
@@ -28,49 +27,21 @@ const arithmetic: Question[] = [
 const conditionChoices = ['TRUE', 'FALSE', 'エラーとなる'];
 
 const conditionResults: Question[] = [
-  { label: 'score = 85', expression: 'score = 85\nprint(score >= 80)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: 'scoreは85。85 >= 80は成り立つので、Trueが表示されます。' },
-  { label: 'score = 80', expression: 'score = 80\nprint(score >= 80)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: '「以上」には80点ちょうどを含みます。80 >= 80は成り立つので、Trueが表示されます。' },
-  { label: 'score = 79', expression: 'score = 79\nprint(score >= 80)', choices: conditionChoices, answer: 'FALSE', output: 'False', reason: 'scoreは79。79は80未満なので、79 >= 80は成り立たず、Falseが表示されます。' },
+  { label: '第1問', expression: 'score = 85\nprint(score == 80)', choices: conditionChoices, answer: 'FALSE', output: 'False', reason: '== は左右の値が等しいかを調べます。85と80は等しくないので、Falseです。' },
+  { label: '第2問', expression: 'score = 60\nprint(score != 80)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: '!= は左右の値が異なるかを調べます。60と80は異なるので、Trueです。' },
   {
-    label: '= を使った条件',
-    expression: 'score = 80\nif score = 80:\n    print("80点です")',
+    label: '第3問',
+    expression: 'score = 100\nprint(score = 80)',
     choices: conditionChoices,
     answer: 'エラーとなる',
-    output: 'SyntaxError: invalid syntax',
-    reason: '1行目の = は、scoreに80を入れる代入です。2行目で「scoreが80と等しい」を調べるには、if score == 80: と書きます。',
+    output: "TypeError: 'score' is an invalid keyword argument for print()",
+    reason: 'printの括弧内の score = 80 は、scoreという名前を付けて値を渡す書き方です。printはその名前を受け付けないのでエラーになります。等しいかを調べるときは print(score == 80) と書きます。',
   },
-];
-
-const comparison: Question[] = [
-  { label: '等しい', expression: '4 □ 4', choices: ['=', '==', '!='], answer: '==', reason: '4と4は同じなので == で True になります。= は代入、!= は「等しくない」です。' },
-  { label: '等しくない', expression: '4 □ 7', choices: ['==', '!=', '>'], answer: '!=', reason: '左右の値が違うとき、!= は True になります。== は値が同じときに True です。' },
-  { label: '不等号の向き', expression: '5 □ 8', choices: ['<', '>', '=='], answer: '<', reason: '< は「左が右より小さい」。不等号の開いている側に、大きい数が来ます。' },
-  {
-    label: '80以下（80も含む）',
-    context: 'scoreが79と80のときはTRUE、81のときはFALSEになる記号を選ぼう。',
-    expression: 'score □ 80',
-    choices: ['<', '<=', '>='],
-    answer: '<=',
-    comparisonResults: {
-      '<': '79点 → True\n80点 → False\n81点 → False',
-      '<=': '79点 → True\n80点 → True\n81点 → False',
-      '>=': '79点 → False\n80点 → True\n81点 → True',
-    },
-    reason: '<= は「以下」。80より小さい点数も、ちょうど80点も範囲に入ります。',
-  },
-  {
-    label: '3以上（3も含む）',
-    context: '個数を表すcountが3と4のときはTRUE、2のときはFALSEになる記号を選ぼう。',
-    expression: 'count □ 3',
-    choices: ['>', '>=', '<='],
-    answer: '>=',
-    comparisonResults: {
-      '>': '2個 → False\n3個 → False\n4個 → True',
-      '>=': '2個 → False\n3個 → True\n4個 → True',
-      '<=': '2個 → True\n3個 → True\n4個 → False',
-    },
-    reason: '>= は「以上」。3より多い場合と、ちょうど3個の場合の両方が範囲に入ります。',
-  },
+  { label: '第4問', expression: 'score = 79\nprint(score < 80)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: '< は左の値が右より小さいかを調べます。79は80未満なので、Trueです。' },
+  { label: '第5問', expression: 'score = 80\nprint(score > 80)', choices: conditionChoices, answer: 'FALSE', output: 'False', reason: '> は左の値が右より大きいかを調べます。80ちょうどは80より大きくないので、Falseです。' },
+  { label: '第6問', expression: 'score = 80\nprint(score <= 80)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: '<= は「以下」を表します。80以下には80ちょうども含まれるので、Trueです。' },
+  { label: '第7問', expression: 'count = 3\nprint(count >= 3)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: '>= は「以上」を表します。3以上には3ちょうども含まれるので、Trueです。' },
+  { label: '第8問', expression: 'score = 79\nprint(score >= 80)', choices: conditionChoices, answer: 'FALSE', output: 'False', reason: '>= は「以上」を表します。79は80に届かないので、Falseです。' },
 ];
 
 const logic: Question[] = [
@@ -100,38 +71,27 @@ const logic: Question[] = [
   },
 ];
 
-function ExpressionQuiz({ id, title, questionText, questions, comparisonQuestions }: {
-  id: string; title: string; questionText: string; questions: Question[]; comparisonQuestions?: Question[];
+function ExpressionQuiz({ id, title, questionText, questions, introduction }: {
+  id: string; title: string; questionText: string; questions: Question[]; introduction?: ReactNode;
 }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
-  const allQuestions = comparisonQuestions ? [...questions, ...comparisonQuestions] : questions;
-  const question = allQuestions[index];
-  const comparisonMode = index >= questions.length;
+  const question = questions[index];
   const choice = answers[index];
   const correct = choice === question.answer;
-  const correctCount = allQuestions.filter((item, number) => answers[number] === item.answer).length;
-
-  function questionButtons(items: Question[], offset = 0) {
-    return <div className="py-actions py-question-nav" aria-label="問題を選ぶ">
-      {items.map((item, number) => <button key={item.label} type="button" aria-pressed={number + offset === index}
-        onClick={() => setIndex(number + offset)}>{item.label}</button>)}
-    </div>;
-  }
+  const correctCount = questions.filter((item, number) => answers[number] === item.answer).length;
 
   return <section className="py-lab" aria-labelledby={id}>
     <h3 id={id}>{title}</h3>
-    {comparisonQuestions ? <>
-      <p><code>score &gt;= 80</code>のように、成り立つかどうかを調べる式を<span className="py-term">条件式</span>といいます。成り立てば<code>True</code>、成り立たなければ<code>False</code>です。<code>print()</code>で判定結果を表示できます。</p>
-      <div className="py-lab-grid">
-        <div className="py-controls"><h4>条件式の結果を予想する</h4>{questionButtons(questions)}</div>
-        <div className="py-controls"><h4 id="comparison-title">記号を入れて、条件を成り立たせる</h4>{questionButtons(comparisonQuestions, questions.length)}</div>
-      </div>
-    </> : questionButtons(questions)}
+    {introduction}
+    <div className="py-actions py-question-nav" aria-label="問題を選ぶ">
+      {questions.map((item, number) => <button key={item.label} type="button" aria-pressed={number === index}
+        onClick={() => setIndex(number)}>{item.label}</button>)}
+    </div>
     <div className="py-lab-grid">
       <div className="py-controls">
         {question.context && <p>{question.context}</p>}
-        {comparisonMode ? (!question.context && <p>□に入れるとTRUEになる記号はどれ？</p>) : <p>{questionText}</p>}
+        <p>{questionText}</p>
         <pre className="py-code"><code>{question.expression}</code></pre>
         <div className="py-actions py-answer-options" aria-label="答えの選択肢">
           {question.choices.map(option => <button type="button" key={option} aria-pressed={choice === option}
@@ -142,14 +102,10 @@ function ExpressionQuiz({ id, title, questionText, questions, comparisonQuestion
         <h4>答えと理由</h4>
         {choice ? <><p>{correct ? `✓ 正解。${question.answer}` : `× ${choice}を選びました。答えは${question.answer}です。`}</p>
           {question.output && <ConsoleOutput value={question.output} error={question.answer === 'エラーとなる'} />}
-          {comparisonMode && <pre><code>{question.expression.replace('□', choice)}{question.comparisonResults
-            ? '\n' + question.comparisonResults[choice]
-            : ' → ' + (choice === '=' ? 'SyntaxError' : correct ? 'True' : 'False')}</code></pre>}
           <p>{question.reason}</p></> : <p>左の式を読んで、予想した答えを選ぼう。</p>}
       </div>
     </div>
-    <p className="py-note" aria-live="polite">{correctCount === allQuestions.length ? '✓ 全ての問題で答えを確かめました。' : `正解 ${correctCount} / ${allQuestions.length}`}</p>
-    {comparisonQuestions && <p><code>True</code>になったときに処理するのが <code>if</code> です。<a className="py-text-link" href="#branch">第5節で、選んだ条件式と実行行を確かめる</a></p>}
+    <p className="py-note" aria-live="polite">{correctCount === questions.length ? '✓ 全ての問題で答えを確かめました。' : `正解 ${correctCount} / ${questions.length}`}</p>
   </section>;
 }
 
@@ -158,8 +114,9 @@ export function ArithmeticQuiz() {
 }
 
 export function ComparisonQuiz() {
-  return <ExpressionQuiz id="truth-title" title="条件が「成り立つ」とは？"
-    questionText="このプログラムの実行結果はどれ？" questions={conditionResults} comparisonQuestions={comparison} />;
+  return <ExpressionQuiz id="truth-title" title="条件式の結果を予想する"
+    introduction={<p>条件式は、条件が成り立つかどうかを調べる式です。成り立つと<code>True</code>、成り立たないと<code>False</code>になります。<code>print()</code>の括弧内にある記号を読み、何が表示されるか予想しよう。</p>}
+    questionText="このプログラムの実行結果はどれ？" questions={conditionResults} />;
 }
 
 export function LogicQuiz() {
