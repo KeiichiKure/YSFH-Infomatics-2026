@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import Image from 'next/image';
+import { useRef, useState, type ReactNode } from 'react';
+import celebratingMascot from '@/public/mascots/student-celebrating.png';
 import { CodeLines, ConsoleOutput, StepControls, ValueMove } from './TraceUi';
 
 type Question = {
@@ -40,33 +42,32 @@ const conditionResults: Question[] = [
   { label: '第4問', expression: 'score = 79\nprint(score < 80)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: '< は左の値が右より小さいかを調べます。79は80未満なので、Trueです。' },
   { label: '第5問', expression: 'score = 80\nprint(score > 80)', choices: conditionChoices, answer: 'FALSE', output: 'False', reason: '> は左の値が右より大きいかを調べます。80ちょうどは80より大きくないので、Falseです。' },
   { label: '第6問', expression: 'score = 80\nprint(score <= 80)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: '<= は「以下」を表します。80以下には80ちょうども含まれるので、Trueです。' },
-  { label: '第7問', expression: 'count = 3\nprint(count >= 3)', choices: conditionChoices, answer: 'TRUE', output: 'True', reason: '>= は「以上」を表します。3以上には3ちょうども含まれるので、Trueです。' },
-  { label: '第8問', expression: 'score = 79\nprint(score >= 80)', choices: conditionChoices, answer: 'FALSE', output: 'False', reason: '>= は「以上」を表します。79は80に届かないので、Falseです。' },
-];
-
-const logic: Question[] = [
+  { label: '第7問', expression: 'score = 79\nprint(score >= 80)', choices: conditionChoices, answer: 'FALSE', output: 'False', reason: '>= は「以上」を表します。79は80に届かないので、Falseです。' },
   {
-    label: 'and｜両方',
+    label: '第8問',
     context: '数学も英語も70点以上なら合格です。math_scoreは数学、english_scoreは英語の点数です。',
     expression: 'math_score = 75\nenglish_score = 65\n\nprint(math_score >= 70 and english_score >= 70)',
-    choices: ['TRUE', 'FALSE'],
+    choices: conditionChoices,
     answer: 'FALSE',
+    output: 'False',
     reason: '数学は75点で70点以上なのでTrue。英語は65点で70点に届かないのでFalse。andは両方がTrueのときだけTrueです。',
   },
   {
-    label: 'or｜少なくとも一方',
+    label: '第9問',
     context: '本試験か再試験のいずれかで80点以上なら合格です。retake_scoreは再試験の点数です。',
     expression: 'score = 75\nretake_score = 85\n\nprint(score >= 80 or retake_score >= 80)',
-    choices: ['TRUE', 'FALSE'],
+    choices: conditionChoices,
     answer: 'TRUE',
+    output: 'True',
     reason: '本試験の75点は条件を満たさずFalse。再試験の85点は条件を満たすのでTrue。orは少なくとも一方がTrueならTrueです。',
   },
   {
-    label: 'not｜反対',
+    label: '第10問',
     context: '80点以上なら合格です。補習が必要なのは、合格の条件が成り立たないときです。',
     expression: 'score = 75\n\nprint(not (score >= 80))',
-    choices: ['TRUE', 'FALSE'],
+    choices: conditionChoices,
     answer: 'TRUE',
+    output: 'True',
     reason: '75点は80点以上ではないので、括弧の中はFalse。notで反対のTrueになり、補習が必要です。',
   },
 ];
@@ -76,10 +77,19 @@ function ExpressionQuiz({ id, title, questionText, questions, introduction }: {
 }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
+  const prompt = useRef<HTMLParagraphElement>(null);
   const question = questions[index];
   const choice = answers[index];
   const correct = choice === question.answer;
+  const answered = Object.keys(answers).length;
   const correctCount = questions.filter((item, number) => answers[number] === item.answer).length;
+  const accuracy = answered ? Math.round(100 * correctCount / answered) + '%' : '—';
+  const complete = correctCount === questions.length;
+
+  function nextQuestion() {
+    setIndex(index + 1);
+    requestAnimationFrame(() => prompt.current?.focus());
+  }
 
   return <section className="py-lab" aria-labelledby={id}>
     <h3 id={id}>{title}</h3>
@@ -91,7 +101,7 @@ function ExpressionQuiz({ id, title, questionText, questions, introduction }: {
     <div className="py-lab-grid">
       <div className="py-controls">
         {question.context && <p>{question.context}</p>}
-        <p>{questionText}</p>
+        <p ref={prompt} tabIndex={-1} className="py-quiz-prompt">{questionText}</p>
         <pre className="py-code"><code>{question.expression}</code></pre>
         <div className="py-actions py-answer-options" aria-label="答えの選択肢">
           {question.choices.map(option => <button type="button" key={option} aria-pressed={choice === option}
@@ -105,7 +115,22 @@ function ExpressionQuiz({ id, title, questionText, questions, introduction }: {
           <p>{question.reason}</p></> : <p>左の式を読んで、予想した答えを選ぼう。</p>}
       </div>
     </div>
-    <p className="py-note" aria-live="polite">{correctCount === questions.length ? '✓ 全ての問題で答えを確かめました。' : `正解 ${correctCount} / ${questions.length}`}</p>
+    <div className="py-quiz-footer">
+      <dl className="py-quiz-progress" aria-label="クイズの進み具合" aria-live="polite">
+        <div><dt>回答済み</dt><dd>{answered} / {questions.length}</dd></div>
+        <div><dt>正解</dt><dd>{correctCount} / {questions.length}</dd></div>
+        <div><dt>残り</dt><dd>{questions.length - answered}</dd></div>
+        <div><dt>正答率</dt><dd key={accuracy} className={answered ? 'py-quiz-rate' : undefined}>{accuracy}</dd></div>
+      </dl>
+      <div className="py-actions py-quiz-next">
+        <span>第{index + 1}問 / 全{questions.length}問</span>
+        <button className="py-primary" type="button" disabled={choice === undefined || index === questions.length - 1} onClick={nextQuestion}>次の問題へ →</button>
+      </div>
+      {complete && <div className="py-quiz-celebration" role="status">
+        <span aria-hidden="true">✦</span><strong>全問正解！</strong>
+        <Image src={celebratingMascot} width={50} height={50} alt="" />
+      </div>}
+    </div>
   </section>;
 }
 
@@ -117,10 +142,6 @@ export function ComparisonQuiz() {
   return <ExpressionQuiz id="truth-title" title="条件式の結果を予想する"
     introduction={<p>条件式は、条件が成り立つかどうかを調べる式です。成り立つと<code>True</code>、成り立たないと<code>False</code>になります。<code>print()</code>の括弧内にある記号を読み、何が表示されるか予想しよう。</p>}
     questionText="このプログラムの実行結果はどれ？" questions={conditionResults} />;
-}
-
-export function LogicQuiz() {
-  return <ExpressionQuiz id="logic-title" title="条件をつなぐ｜and・or・not" questionText="左右の条件や括弧の中を先に調べよう。式全体の答えはTRUEとFALSEのどちら？" questions={logic} />;
 }
 
 const assignmentFrames = [

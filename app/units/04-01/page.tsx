@@ -7,7 +7,7 @@ import { CodeComparison, PrintWorkshop } from './CodeWorkshop';
 import { BranchLab, LoopLab, SequenceLab, TypeLab } from './PracticeLabs';
 import { UnitFrame } from './UnitFrame';
 import { ColabGuide, RuleExamples } from './WritingGuide';
-import { ArithmeticQuiz, AssignmentLab, ComparisonQuiz, LogicQuiz } from './OperatorLabs';
+import { ArithmeticQuiz, AssignmentLab, ComparisonQuiz } from './OperatorLabs';
 import { ErrorLab } from './ErrorLab';
 import { ForPrimer, JumpLab, WhilePrimer } from './RepeatLabs';
 import { colabEntry, sections } from './lesson-data';
@@ -138,7 +138,6 @@ export default function ProgrammingUnit() {
       <p>Pythonで計算するときは、例えば掛け算の<code>×</code>を<code>*</code>と書きます。まず短い式で、記号を変えると答えがどう変わるか予想しよう。</p>
       <ArithmeticQuiz />
       <ComparisonQuiz />
-      <LogicQuiz />
       <p id="variables"><span className="py-term">変数</span>は、値を取り出すための名前です。<code>area = 5 * 4</code>では右を計算し、その結果の20を<code>area</code>という名前で使えるようにします。これが<span className="py-term">代入</span>です。</p>
       <AssignmentLab />
       <Details title="= と == の違い、x = x + 1 の読み方">
